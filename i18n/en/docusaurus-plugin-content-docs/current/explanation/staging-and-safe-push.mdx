@@ -24,8 +24,9 @@ pool and vhost, at `staging.<domain>`. When you create it, the panel:
 - on WordPress, points the configuration at staging's database and sets `WP_ENVIRONMENT_TYPE` =
   `staging`, a panel token different from production's, and fresh session keys. Someone who gets
   into staging cannot forge a sign-in to production;
-- rewrites production URLs to staging URLs, including the JSON-escaped form (`\/\/domain`) that
-  blocks use;
+- rewrites production URLs to staging URLs: the domain and every alias, such as
+  `www.<domain>`, in the database and in `wp-config.php`, including the JSON-escaped form
+  (`\/\/domain`) that blocks use;
 - asks search engines not to index it, and puts it behind a password.
 
 ## What gets published {#what-is-published}
@@ -45,8 +46,10 @@ production they hold live data that staging only has an old copy of:
 
 A site counts as a store if its type is WooCommerce, if it uses the *commerce* profile, or if its
 database contains tables from a manually installed WooCommerce. Before replacing any tables, the
-panel takes a safety snapshot of production and verifies it. Afterwards, it restores production's
-`blog_public` value, because staging's value would stop production from being indexed.
+panel takes a safety snapshot of production and verifies it. Afterwards, it points the URLs in the
+pushed tables back at the address production's WordPress uses (with or without `www.`) and
+restores production's `blog_public` value, because staging's value would stop production from
+being indexed.
 
 ## How Safe Push works {#flow}
 

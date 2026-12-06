@@ -25,8 +25,9 @@ pannello:
 - su WordPress, mette nella configurazione il database dello staging, `WP_ENVIRONMENT_TYPE` =
   `staging`, un token del pannello diverso da quello della produzione e nuove chiavi di sessione:
   chi entra nello staging non può firmare un accesso alla produzione;
-- riscrive gli indirizzi della produzione con quelli dello staging, anche nella forma JSON
-  (`\/\/dominio`) usata dai blocchi;
+- riscrive gli indirizzi della produzione con quelli dello staging: il dominio e ogni alias, come
+  `www.<dominio>`, nel database e in `wp-config.php`, anche nella forma JSON (`\/\/dominio`)
+  usata dai blocchi;
 - chiede ai motori di ricerca di non indicizzarlo e lo protegge con una password.
 
 ## Cosa si pubblica {#what-is-published}
@@ -47,7 +48,8 @@ vecchia:
 
 Un sito è un negozio se è di tipo WooCommerce, se usa il profilo *commerce*, o se il suo database
 ha tabelle di WooCommerce installato a mano. Prima di sostituire le tabelle, il pannello fa uno
-snapshot di sicurezza della produzione e lo verifica; dopo, rimette il valore di
+snapshot di sicurezza della produzione e lo verifica; dopo, riporta gli indirizzi delle tabelle
+pubblicate a quello che WordPress usa in produzione (con o senza `www.`) e rimette il valore di
 `blog_public` della produzione, perché quello dello staging ne bloccherebbe l'indicizzazione.
 
 ## Il flusso di Safe Push {#flow}
