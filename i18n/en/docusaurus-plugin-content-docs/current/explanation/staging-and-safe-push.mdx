@@ -1,20 +1,21 @@
 ---
-title: Staging, Safe Push and Performance Guard
-description: Why staging is a separate site, how Safe Push decides whether to publish, and how Performance Guard measures a speed difference without being fooled by server noise.
+title: Staging, merges and Performance Guard
+description: Why a staging copy is a separate site, how the panel knows who changed what, why a merge can be undone, and how Performance Guard measures a speed difference without being fooled by server noise.
 type: explanation
 prerequisites: []
-version: v0.2.0
+version: v1.2.0
 last_verified: unverified
 sidebar_position: 6
 ---
 
-Staging is a copy of production where you try a change. Safe Push publishes the change
-only if it does not make the site slower, heavier or broken. Performance Guard does the measuring.
+A staging copy is for trying a change without risk. Merging it into production leaves two questions: what to bring
+over, and what happens if it goes wrong. The panel answers the first by remembering how the two sites were when they
+were the same, and the second by measuring first and setting aside whatever it replaces.
 
-## Staging is a real site {#a-real-site}
+## A copy is a real site {#a-real-site}
 
-The staging copy is a site like any other. It has its own system user, directory, database, PHP
-pool and vhost, at `staging.<domain>`. When you create it, the panel:
+A staging copy is a site like any other. It has its own system user, directory, database, PHP pool and vhost. That's
+why a site can have five at most: each one takes the space and memory of a site. When you make one, the panel:
 
 - copies production's live release and uploaded files without following symlinks, so the copy
   cannot reach production's files;
@@ -29,42 +30,73 @@ pool and vhost, at `staging.<domain>`. When you create it, the panel:
   (`\/\/domain`) that blocks use;
 - asks search engines not to index it, and puts it behind a password.
 
+## Who changed what {#who-changed-what}
+
+Comparing two sites tells you a file is different, not who changed it. If an image is only in production, did you delete
+it from the copy, or did a customer upload it yesterday? The wrong answer wipes out somebody's work.
+
+So as soon as a copy is ready, the panel notes how every file and every table is at that moment: the point where the two
+sites were the same. Each comparison looks at each side against that point:
+
+- it changed only in the copy: you can merge it;
+- it changed only in production: a merge doesn't touch it;
+- it changed on both sides: you decide.
+
+A plugin that changed on both sides is one decision, because half of one version and half of the other might not work
+together. An uploads folder isn't: two different images don't get in each other's way.
+
+The note is updated by every merge and every update from production. It lives in a folder on the server that only the
+panel can write to, so someone who can edit a site's files can't change what a merge will do.
+
 ## What gets published {#what-is-published}
 
-**Code.** Safe Push builds a new production release either from staging's live release, or from
-production's code with only the paths you pick taken from staging. Either way, `wp-config.php` and
-the uploaded files stay production's. A release that comes from staging never carries staging's
-credentials.
+**Code.** A merge builds a new release from production's code, with only the changes you chose taken from the copy.
+`wp-config.php` stays production's, so a release that comes from a copy never carries its credentials.
 
-**Tables.** The primary database is published separately, table by table, from staging's database
-into production's. Other databases stay out. Some tables are never published, because in
-production they hold live data that staging only has an old copy of:
+**Media.** Uploaded files aren't part of a release, because every release uses the same folder. The ones you chose are
+copied there one by one, next to whatever visitors have uploaded in the meantime.
+
+**Tables.** The primary database is merged table by table: the copy's table takes the place of production's, rows and
+all. Two tables can't be mixed row by row, because the same number can stand for two different pieces of content. That's
+why none is picked to begin with. Some are never merged, because in production they hold live data that the copy only has
+an old version of:
 
 - WordPress users (`*_users`, `*_usermeta`);
 - on a store, also posts, post meta and comments (where orders and reviews live), and the tables
   for orders, sessions, customers, payment tokens, downloads, reserved stock and API keys.
 
 A site counts as a store if its type is WooCommerce, if it uses the *commerce* profile, or if its
-database contains tables from a manually installed WooCommerce. Before replacing any tables, the
-panel takes a safety snapshot of production and verifies it. Afterwards, it points the URLs in the
+database contains tables from a manually installed WooCommerce. After replacing the tables, the panel points the URLs in the
 pushed tables back at the address production's WordPress uses (with or without `www.`) and
 restores production's `blog_public` value, because staging's value would stop production from
 being indexed.
 
-## How Safe Push works {#flow}
+## Why a merge can be undone {#why-undo}
+
+Before it changes production, the panel sets aside its version of every file it replaces or deletes. It copies the tables
+and restores that copy straight away into a temporary database, because a copy that doesn't restore is no use. Only then
+does it touch the site.
+
+That's why you don't need a backup set up, and why there are two ways back: when you ask, and on its own when the final
+check finds production worse off. Going back only covers what the merge changed. An order that came in meanwhile stays.
+
+The panel keeps only the most recent merge, for 14 days. Undoing the one before while leaving the last would give you a
+site that never existed, and what's set aside takes as much space as the originals.
+
+## How a merge goes {#flow}
 
 ```mermaid
 flowchart TD
-  P["Production"] -->|"Create staging: copy files and database"| S["Staging"]
+  P["Production"] -->|"New copy: files and database"| S["Staging copy"]
   S -->|"Changes and testing"| S
-  S -->|"Safe Push"| G["Performance Guard measures staging and production"]
+  S -->|"Merge what you chose"| G["Performance Guard measures copy and production"]
   G --> V{"Verdict"}
-  V -->|"blocked, or warning / inconclusive without force"| B["Release blocked: production unchanged"]
-  V -->|"pass"| R["Build the release"]
-  R -->|"current points to the new release"| A["Release live"]
-  A --> C{"Post-promotion check"}
-  C -->|"status or errors got worse"| RB["Automatic rollback to the previous release"]
-  C -->|"same status, no extra errors"| OK["Release confirmed"]
+  V -->|"any other verdict, without Merge anyway"| B["Merge stopped: production unchanged"]
+  V -->|"pass"| R["Set aside what it replaces"]
+  R --> A["Files, media and tables in production"]
+  A --> C{"Production is checked"}
+  C -->|"status or errors got worse"| RB["Everything goes back as it was"]
+  C -->|"same status, no extra errors"| OK["Merge done"]
 ```
 
 ## How Performance Guard measures {#how-guard-measures}
@@ -94,9 +126,12 @@ A page gets a **blocked** verdict if any of these is true:
   (and at least 32 MiB more).
 
 With less certainty, the verdict is **warning**. If the server is too noisy to tell, or there are
-fewer than 20 usable pairs, the verdict is **inconclusive**. Safe Push publishes on *pass*. On
-*warning* or *inconclusive* it publishes only if the request forces it. On *blocked* it never
-publishes.
+fewer than 20 usable pairs, the verdict is **inconclusive**. A merge carries on by itself only on
+*pass*. On any other verdict it stops, and you can click **Merge anyway**: sometimes a slower page is the price of what you
+wanted.
+
+Safe Push, the `cgctl safe-push` command, uses the same measurements to take all of the first copy's code to production. On
+*warning* or *inconclusive* it goes ahead only if the request forces it. On *blocked* it never does.
 
 The threshold is 10% because staging and production are different sites, each with its own
 database and caches, and the same code can differ by a few percent between them. The 200 rounds
@@ -109,9 +144,10 @@ takes about 30 seconds for a page PHP renders in 60 ms, and about two minutes at
 Right after the new release goes live, the cache is empty and PHP has just reloaded, so timings
 are not comparable and are not judged. Performance Guard sends production 20 requests per
 page and checks only status codes and errors. If any page returns a different status than before,
-or more errors, the panel rolls back to the previous release and marks the new one as regressed,
-so it cannot go live again by mistake.
+or more errors, the panel goes back to the previous release, puts media and tables back too, and marks the new release as
+regressed, so it cannot go live again by mistake. After **Merge anyway** it also accepts the status the page had in the copy:
+that's what you chose.
 
 ## Next step {#next}
 
-The steps in the panel are in [Staging and Safe Push](/docs/data/staging-and-safe-push).
+The steps in the panel are in [Staging copies](/docs/data/staging-and-safe-push).

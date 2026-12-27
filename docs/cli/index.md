@@ -84,8 +84,8 @@ cgctl --wait sites create shop.example.com laravel \
 
 | Comando | Richiesta | Cosa fa |
 | --- | --- | --- |
-| `cgctl staging create <id-sito>` | `POST /api/sites/<id>/staging` | Crea la copia di staging. |
-| `cgctl safe-push <id-sito> [percorso ...]` | `POST /api/sites/<id>/safe-push` | Porta lo staging in produzione con Safe Push. I `percorso` sono i percorsi URL che Performance Guard misura (per esempio `/` e `/shop/`). |
+| `cgctl staging create <id-sito>` | `POST /api/sites/<id>/staging` | Crea la copia di staging su `staging.<dominio>`. |
+| `cgctl safe-push <id-sito> [percorso ...]` | `POST /api/sites/<id>/safe-push` | Porta in produzione tutto il codice della prima copia di staging, con Safe Push. I `percorso` sono i percorsi URL che Performance Guard misura (per esempio `/` e `/shop/`). |
 | `cgctl deploy <id-sito> <cartella>` | `POST /api/sites/<id>/deployments` | Pubblica un rilascio da una cartella dentro il sito (`source_dir`). |
 | `cgctl rollback <id-sito>` | `POST /api/sites/<id>/rollback` | Torna al rilascio precedente. |
 | `cgctl git-deploy <id-sito> [on <repository> [branch] [comando-di-build]\|off\|run\|secret\|key]` | `GET` o `PUT /api/sites/<id>/git-deploy`, `POST …/git-deploy/run`, `…/secret`, `…/key` | Pubblica da Git a ogni push (vedi [Pubblica da Git](/docs/data/deploy-from-git)). Senza verbo mostra le impostazioni, il percorso del webhook, il segreto, la chiave di deploy e le consegne; `run` pubblica subito il branch; `secret` crea un nuovo segreto e URL; `key` una nuova chiave. |

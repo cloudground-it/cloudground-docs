@@ -1040,10 +1040,13 @@
     "message": "Every deploy builds a release of its own and puts it live. Apps install their dependencies per release, and a failed install leaves the live one live."
   },
   "features.deploys.staging.text": {
-    "message": "A copy of the site to try your changes on. It sends no email."
+    "message": "Up to five private copies per site, each with its own files and database, to try your changes on. They send no email."
+  },
+  "features.deploys.safepush.title": {
+    "message": "Merge into production"
   },
   "features.deploys.safepush.text": {
-    "message": "Promotes your changes only when Performance Guard’s measurements hold up, after taking a safety snapshot of production."
+    "message": "Pick what to bring over: a plugin, a theme, media, a table. Performance Guard measures first and checks afterwards, and if the site gets worse everything goes back as it was."
   },
   "features.deploys.git.title": {
     "message": "Deploy from Git"

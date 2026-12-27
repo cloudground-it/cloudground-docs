@@ -1,89 +1,123 @@
 ---
-title: Staging and Safe Push
-description: Create a private copy of a site, test changes there, and ship them to production with Safe Push, which blocks any change that makes the site slower.
+title: Staging copies
+description: Make private copies of a site, try changes there, and merge only the ones you choose into production. If the site gets worse, everything goes back as it was.
 type: how-to
 prerequisites:
   - An active production site
   - An administrator account, or an operator assigned to the site
-  - To publish database tables, a configured backup repository
-version: v0.2.0
+version: v1.2.0
 last_verified: unverified
 sidebar_position: 2
 ---
 
-Staging is a copy of production at `staging.<domain>`. It's password-protected and hidden from
-search engines. Safe Push ships staging's code only after Performance Guard has measured both
-versions. The reasoning behind each step is in
-[Staging, Safe Push and Performance Guard](/docs/explanation/staging-and-safe-push).
+A staging copy is a site of its own, with production's files and database, password-protected and hidden from
+search engines. Work on it as long as you like, then choose what goes to production. How the panel
+knows which side changed what, and why it measures before it merges, is in
+[Staging, merges and Performance Guard](/docs/explanation/staging-and-safe-push).
 
-## Create staging {#create-staging}
+## Make a copy {#create-staging}
 
 1. Open the production site and go to the **Staging** tab.
-2. Click **Create staging**. A *Staging clone started* task begins.
-3. When the task finishes, the tab shows the staging domain and the **User** and **Password** that
-   protect it. Click **Visit** to open the site, or **Open staging** to manage it like any other
-   site.
+2. Click **New copy** and give it a **Name**, such as *New design*.
+3. Check the **Address**. The first copy lives at `staging.<domain>`, the others at
+   `staging-<name>.<domain>`. The dialog tells you whether the DNS already points to the server and how much
+   space the copy takes.
+4. Click **Create copy**.
 
-A site can have one staging copy, and a staging copy can't have its own staging. WordPress sites
-with an external database can't be cloned.
+Once cloning is done, open the copy from the list. You'll find its address, and the **User** and **Password** to
+get in. **Manage** opens it like any other site, with its own tabs.
 
-Staging only gets production's **primary database**, copied into its own database
-(`site_<staging-id>`, with its own user). The site's other databases aren't copied. They exist only
-in production, and staging can't see them.
+A site can have up to five copies. You can't clone a copy, and you can't clone WordPress sites with an external
+database or Node.js and Python apps. Only the **primary database** is copied. The site's other databases stay in
+production.
 
-:::note[Staging certificate]
+:::note[The copy's certificate]
 
-Staging starts without a certificate. Until you issue one, it serves the server's self-signed
-fallback certificate, which browsers reject. Point `staging.<domain>` at the server too (an A or AAAA
-record, or a `*.<domain>` wildcard), then click **Open staging**, go to the **SSL** tab and click
-**Issue / renew**, or run `cgctl --wait cert issue <staging-id>`. **Recreate staging** creates a new
-site, so you need to issue the certificate again afterwards.
+If the settings have an email for Let's Encrypt, the panel requests the certificate as soon as the copy is ready.
+Point its address to the server first, with an A or AAAA record or a `*.<domain>` wildcard. If the DNS comes
+later, open the copy with **Manage**, go to the **SSL** tab and click **Issue / renew**.
 
 :::
 
-## Compare staging with production {#compare}
+## See what changed {#compare}
 
-The **Staging vs production** section lists files *added*, *modified* and *removed* on staging.
-Click **Refresh** after making changes. The comparison skips `wp-content/uploads` and `.git` folders,
-and stops at 1000 files per list. Past that, the page shows *List truncated*.
+Open the copy. The panel compares it with production and groups the differences: WordPress, each plugin, each
+theme, media month by month, and the other folders. After making a change, click **Compare again**.
 
-## Publish all code {#publish-everything}
+- **To decide**: things that changed both in the copy and in production. Pick **Keep production's** or
+  **Use the copy's**. You can't merge until each one has an answer.
+- **Changed in the copy**: everything is already ticked. Untick what should stay in the copy. Open an item to see
+  its files. In a theme or in media you can leave out a single file. WordPress and plugins are merged
+  whole.
+- **Database**: nothing is ticked. The tables you pick *replace* production's. Tables with users are never merged,
+  and on a store neither are the ones with orders, customers, pages and products.
 
-1. In the **Safe Push** panel, enter the paths to compare under **Pages to measure**, separated by
-   spaces or commas (up to 10, each starting with `/`). The default is `/`.
-2. Click **Publish everything** and confirm.
-3. Follow the task. Performance Guard requests each page 200 times from staging and 200 times from
-   production. The release is then built, put live and verified. For a page PHP renders in 60 ms,
-   the whole push takes about 30 seconds. At 300 ms, expect about 2 minutes per page.
-4. Open the **Releases** tab. The new release is either *live*, or *blocked* with the reason. Click
-   **Guard: …** on its row to see the report.
+**Compare** next to a text file shows the lines that differ.
 
-## Publish selected files {#publish-selection}
+What changed only in production is further down, under **Update from production**. A merge doesn't touch it.
 
-1. In the list of differences, select the files to publish. To add a path that isn't in the list,
-   type it under **Add a file or folder** and click **Add**.
-2. Click **Publish selection** and confirm.
+## Merge into production {#merge}
 
-The release starts from production's code and takes only the selected paths from staging. You can't
-select `wp-config.php` or anything under `wp-content/uploads`: configuration and uploads always stay
-as they are in production.
+1. Click **Merge into production** and read through what's about to change.
+2. Under **Pages to measure**, enter your most important paths, separated by spaces: up to 10, each
+   starting with `/`.
+3. If you picked any tables, type the production domain to confirm.
+4. Click **Merge into production**. You can close the page. It carries on on the server.
 
-## Publish database tables {#publish-tables}
+The page shows how far it has got:
 
-Tables are copied from staging's primary database to production's. A publish never touches
-production's other databases.
+1. **Measuring pages** compares the copy with production. A page PHP renders in 60 ms takes about 30 seconds. At
+   300 ms, expect about 2 minutes.
+2. **Saving** sets aside the files it's about to replace.
+3. **Files**, **Media** and **Database**: only the ones that are needed.
+4. **Checking** looks at production again. If a page has errors it didn't have before, everything goes back as it
+   was.
 
-1. In the **Database tables** panel, select the tables (1 to 50).
-2. Click **Publish tables**, type the production domain, and confirm.
+The copy's addresses in the tables become production's, and `wp-config.php` never changes.
 
-Before it touches production, the panel takes a safety snapshot and runs a restore test on it. If the
-snapshot fails the test, production is left as it was. Tables marked *protected live data* can't be
-published: users and, on a store, orders, customers and sessions.
+## If the merge doesn't go through {#stopped}
 
-## Recreate staging {#recreate}
+| What it says | Production | What to do |
+| --- | --- | --- |
+| **Merge stopped: the copy does worse** | hasn't changed | Click **Measurements** to see which page. Fix the copy and try again, or click **Merge anyway**. |
+| **Merge stopped: the measurements aren't reliable** | hasn't changed | The server was too busy. Try again later. |
+| **The merge failed**, *Production hasn't changed* | hasn't changed | Read the reason. If something changed after the comparison, click **Compare again** and choose again. |
+| **The merge failed**, *Production is back as it was* | as it was before | Read the reason, fix the copy and try again. |
+| **The merge failed**, *Production was left half merged* | needs putting right | Click **Undo merge**. |
 
-Click **Recreate staging** and type the staging domain to confirm. The current staging copy, files and
-database, is deleted and replaced with a fresh copy of production.
+## Undo a merge {#undo}
+
+Under **Merges**, click **Undo merge**. Files, media and tables all go back to how they were. The copy doesn't
+change, so you can fix it and merge again.
+
+- Only the most recent merge can be undone, for 14 days.
+- Anything written *afterwards* to the merged tables is lost.
+- If someone changed a merged file in production, the panel stops and tells you which one: undoing would lose
+  that change.
+
+Deleting the copy ends the chance to undo.
+
+## Update the copy from production {#update}
+
+Click **Update copy** and choose:
+
+- **Keep my changes**: only what changed in production comes over. Where you've worked, your version stays. If you
+  tick **Bring production's database too**, the copy's content and settings are replaced.
+- **Start over from production**: files and database become the same as production's. Type the copy's domain to
+  confirm, because everything you changed is lost.
+
+The copy keeps its address, password, certificate and keys.
+
+## Rename or delete a copy {#rename-or-delete}
+
+From the copy's **⋯** menu: **Rename** changes the name but not the address, and **Delete copy** removes its files,
+database and address. Production doesn't change.
+
+## Copies made before version 1.2.0 {#older-copies}
+
+For these, the panel can't tell which side a change was made on, so nearly every difference is *To decide*. You can
+answer them one by one, or click **Update copy** and then **Start over from production**. From then on it will
+know.
 
 ## From the command line {#cli}
 
@@ -92,9 +126,11 @@ cgctl --wait staging create <site-id>
 cgctl --wait safe-push <site-id> / /shop/
 ```
 
-`<site-id>` is the production site's number, and the paths after it are the pages to measure.
-Without paths, Performance Guard measures `/` and `/?cloudground-probe=uncached`.
+`<site-id>` is the production site's number. These commands work on the first copy, `staging.<domain>`. `safe-push`
+doesn't ask what to merge: it takes **all of the copy's code** to production if the pages you name pass the
+measurement. Without paths, it measures `/` and `/?cloudground-probe=uncached`.
 
 ## Next step {#next}
 
-If a published release misbehaves, [roll it back](/docs/data/roll-back-a-release).
+A merge with code in it is a release too. You'll find it with the others in
+[Roll back a release](/docs/data/roll-back-a-release).
