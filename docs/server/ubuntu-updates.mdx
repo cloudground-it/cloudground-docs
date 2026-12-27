@@ -1,9 +1,9 @@
 ---
 title: Installa gli aggiornamenti di Ubuntu
-description: "Guarda i pacchetti in attesa sul server, prima quelli di sicurezza, installali dal pannello e accorgiti quando serve un riavvio."
+description: "Guarda i pacchetti in attesa sul server, prima quelli di sicurezza, installali dal pannello e riavvia il server, subito o a un orario scelto."
 type: how-to
 prerequisites:
-  - Un account amministratore per installare gli aggiornamenti; basta un account amministratore o sola lettura per guardare
+  - Un account amministratore per installare gli aggiornamenti e riavviare; basta un account amministratore o sola lettura per guardare
 version: v0.4.0
 last_verified: unverified
 sidebar_position: 5
@@ -39,7 +39,7 @@ riavvio.
 
 :::warning
 I servizi i cui pacchetti vengono aggiornati si riavviano, quindi i siti possono fermarsi per un
-attimo. Un file di configurazione che hai modificato mantiene la tua versione. Il pannello non
+attimo. Un file di configurazione che hai modificato mantiene la tua versione. Un aggiornamento non
 riavvia mai il server.
 :::
 
@@ -50,8 +50,38 @@ fermarlo: un aggiornamento interrotto lascia il gestore dei pacchetti a metà.
 
 Alcuni aggiornamenti hanno effetto solo dopo un riavvio. Quando uno lo richiede, il riquadro e la
 Dashboard dicono **Il server deve essere riavviato** e nominano i pacchetti che lo hanno chiesto.
-I siti non rispondono mentre il server si riavvia, quindi scegli un momento con poco traffico. Riavvialo tu, per
-esempio con `reboot` via SSH.
+I siti e il pannello non rispondono mentre il server si riavvia, quindi scegli un momento con poco traffico.
+
+*Da v1.2.0* il riavvio si fa dal pannello; prima serve `reboot` via SSH.
+
+1. In **Servizi** premi **Riavvia il server** nell'avviso, o **Riavvia ora** nel riquadro **Riavvia
+   il server** in fondo alla pagina. Il riquadro c'è sempre, anche quando nessun aggiornamento chiede
+   un riavvio.
+2. Scrivi l'indirizzo del server per confermare.
+3. Lascia aperta la pagina: aspetta che il server torni attivo e dice se qualche servizio non è
+   ripartito.
+
+Il riavvio viene rifiutato mentre è in corso un'attività che resterebbe a metà, come un backup, un
+ripristino o un rilascio, mentre `apt` installa pacchetti (anche gli aggiornamenti automatici di
+Ubuntu) e mentre si aggiorna il pannello. Riprova quando ha finito.
+
+Si può riavviare solo dal pannello, con un accesso: un token API e un client MCP non possono farlo.
+
+### Programma il riavvio {#schedule-a-reboot}
+
+*Da v1.2.0.* Nel riquadro **Riavvia il server** scegli data e ora, nel tuo fuso orario e fino a 30
+giorni dopo, e premi **Programma**. Se ne può programmare uno alla volta. La **Dashboard** lo mostra
+a tutti gli amministratori, e **Annulla il riavvio** lo toglie.
+
+All'ora scelta:
+
+- se è in corso un'attività, il riavvio aspetta che finisca, fino a un'ora. Intanto non partono altri
+  backup pianificati: partono dopo il riavvio;
+- se dopo un'ora non è ancora possibile, il riavvio salta e un [avviso](./alerts-and-notifications.mdx)
+  dice perché;
+- se in quel momento il pannello è spento, il riavvio salta e non viene recuperato più tardi.
+
+Se riavvii subito, il riavvio programmato viene tolto.
 
 ## Prossimo passo {#next}
 

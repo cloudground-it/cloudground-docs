@@ -733,7 +733,7 @@ function useGroups(): Group[] {
           text: translate({
             id: 'features.security.ubuntu.text',
             message:
-              'I pacchetti in sospeso, quelli di sicurezza per primi, installati tutti o solo quelli di sicurezza. E un avviso quando serve un riavvio.',
+              'I pacchetti in sospeso, quelli di sicurezza per primi, installati tutti o solo quelli di sicurezza. E il riavvio del server, subito o a un orario scelto.',
           }),
           to: '/docs/server/ubuntu-updates',
           since: 'v0.4.0',

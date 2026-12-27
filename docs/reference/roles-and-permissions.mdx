@@ -103,6 +103,7 @@ assegnati.
 | Funzioni: creare, cambiare, rilasciare, provare, tornare indietro, eliminare, token, domini, dominio delle funzioni | sì | no | no |
 | Log del server, servizi, firewall, stato e metriche | sì | no | vede |
 | Riavviare servizi, regole del firewall | sì | no | no |
+| Riavviare il server, programmare il riavvio | sì, da una sessione | no | vede il riavvio programmato |
 | Attivare il firewall | sì, da una sessione | no | no |
 | Modifiche fatte fuori dal pannello | sì | no | vede |
 | Registro attività | vede | no | vede |
@@ -120,6 +121,8 @@ e attivazione del firewall, e i comandi in forma ridotta delle attività pianifi
 
 *Da v0.3.0.* Le righe su lista dei blocchi, regole di un sito, vulnerabilità, scansione malware, accesso a due fattori e protezione di WordPress. Le impostazioni **Controlla i siti WordPress per vulnerabilità note** e **Scansiona ogni settimana i file dei siti alla ricerca di malware** sono impostazioni del pannello: le cambia solo un amministratore. Le modifiche alla lista dei blocchi sono rotte solo per sessioni, come il firewall: un token API le rifiuta con **403**, e anche `cgctl blocklist` accede con email e password.
 
+*Da v1.2.0.* La riga sul [riavvio del server](/docs/server/ubuntu-updates#reboot).
+
 *Da v0.9.0.* Le righe sulle [funzioni](/docs/functions): appartengono a tutto il server, quindi la regola è `global` per leggerle e `admin` per ogni modifica. Un operatore non vede nessuna funzione; un account in sola lettura le vede ma non può provarle, perché una prova esegue la funzione.
 
 ## Token API {#api-tokens}
@@ -130,7 +133,7 @@ Non esistono token limitati a un'area. Solo un amministratore crea token.
 
 Un token non raggiunge mai le rotte solo per sessioni: il proprio account (password, 2FA, sessioni,
 profilo), gli utenti, i token, la shell dei siti, l'editor del routing, le regole del firewall e la
-sua attivazione, il certificato e l'aggiornamento del pannello. Non può aggiungere una chiave di tipo
+sua attivazione, il riavvio del server, il certificato e l'aggiornamento del pannello. Non può aggiungere una chiave di tipo
 "shell" e non apre Quarry. Questi rifiuti rispondono **403**.
 
 Un utente database che accede a Quarry con la sua password non ha un ruolo del pannello: decidono i

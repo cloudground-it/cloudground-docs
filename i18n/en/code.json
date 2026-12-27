@@ -1196,7 +1196,7 @@
     "message": "Ubuntu updates"
   },
   "features.security.ubuntu.text": {
-    "message": "Pending packages, security ones first, installed all at once or security only. Plus a notice when the server needs a reboot."
+    "message": "Pending packages, security ones first, installed all at once or security only. And the server's reboot, now or at a time you choose."
   },
   "features.visibility.name": {
     "message": "Visibility"
