@@ -17,14 +17,18 @@ secondi.
 ## Controlla se c'è una nuova versione {#check}
 
 Quando c'è una release più recente, la dashboard mostra **È disponibile CloudGround `<versione>`**,
-con la versione che stai usando e il link **Novità**. Il pannello controlla quando lo apri e tiene
-la risposta per sei ore.
+con la versione che stai usando, il link **Novità** e il pulsante **Aggiorna ora**. Il pannello
+controlla quando lo apri e tiene la risposta per sei ore.
 
-Per non controllare più, apri **Impostazioni**, riquadro **Aggiornamenti del pannello**, spegni
-**Controlla gli aggiornamenti quando apri il pannello** e premi **Salva**. Il controllo non installa
-nulla da solo.
+*Da v1.2.0.* In **Impostazioni**, il riquadro **Aggiornamenti del pannello** dice quale versione stai
+usando, se ce n'è una più recente e quando è stato fatto l'ultimo controllo. **Controlla ora** ripete
+il controllo subito, al massimo una volta al minuto. **Aggiorna ora** compare solo quando c'è davvero
+una release più recente.
 
-Nello stesso riquadro, **Canale degli aggiornamenti** sceglie cosa ti viene proposto: **Stabile** solo
+Per non controllare all'apertura, nello stesso riquadro spegni **Controlla gli aggiornamenti quando
+apri il pannello** e premi **Salva**: resta **Controlla ora**. Il controllo non installa nulla da solo.
+
+Sempre lì, **Canale degli aggiornamenti** sceglie cosa ti viene proposto: **Stabile** solo
 le versioni finali, **Beta (anche versioni di prova)** anche quelle di prova.
 
 Dalla shell, da root sul server:
@@ -38,9 +42,14 @@ cambia nulla.
 
 ## Aggiorna dal pannello {#update-from-the-panel}
 
-1. Nella dashboard premi **Aggiorna ora**. In alternativa, in **Impostazioni**, riquadro
-   **Aggiornamenti del pannello**, premi **Aggiorna ora** e conferma.
-2. Il pannello dice **Aggiornamento avviato: il pannello si riavvierà.**
+1. Premi **Aggiorna ora**, nella dashboard o in **Impostazioni**, riquadro **Aggiornamenti del
+   pannello**, e conferma.
+2. Una finestra aspetta che il pannello torni con la nuova versione. Quando dice che è attiva, premi
+   **Ricarica il pannello**.
+
+Se dopo cinque minuti la nuova versione non è attiva, la finestra lo dice e indica quale versione sta
+usando il pannello: vedi [com'è andata](#check-the-result). Se è in corso un'attività che
+l'aggiornamento interromperebbe, il pannello la nomina e non parte.
 
 Con l'API: `POST /api/panel/update`, con `{"version": "<versione>"}` o `{}` per la più
 recente.
