@@ -33,9 +33,12 @@ La password del relay resta nel pannello e il sito non la vede.
 | **TLS** | 465 | Cifrata dal primo byte. |
 | **Nessuna** | 25 | Nessuna cifratura. Il pannello rifiuta di mandare una password su questa connessione, a meno che il relay sia questo stesso server. |
 
-Lascia vuota la **Porta** per prendere quella della sicurezza scelta. Il messaggio di prova segue
-lo stesso percorso della posta di un sito; se il relay lo rifiuta, il pannello mostra la sua
-risposta.
+Lascia vuota la **Porta** per prendere quella della sicurezza scelta. La porta 465 vuole sempre
+**TLS**: *da v1.2.1* il pannello la usa così anche se hai scelto STARTTLS, e il modulo avvisa quando porta e
+sicurezza non vanno d'accordo. Prima, con 465 e STARTTLS non partiva nessuna email.
+
+Il messaggio di prova segue lo stesso percorso della posta di un sito; se il relay lo rifiuta, il
+pannello mostra la sua risposta.
 
 ## Dai a un sito impostazioni proprie {#per-site}
 
