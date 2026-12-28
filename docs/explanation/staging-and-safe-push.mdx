@@ -3,7 +3,7 @@ title: Staging, unioni e Performance Guard
 description: Perché una copia di staging è un sito a sé, come si capisce chi ha cambiato che cosa, perché un'unione si può annullare e come Performance Guard misura una differenza di velocità senza farsi ingannare dal rumore del server.
 type: explanation
 prerequisites: []
-version: v1.2.0
+version: v1.3.0
 last_verified: unverified
 sidebar_position: 6
 ---
@@ -132,6 +132,8 @@ Una pagina dà un verdetto **bloccato** se:
 Con meno certezza il verdetto è **attenzione**; quando il server oscilla troppo per decidere, o ci
 sono meno di 20 coppie misurabili, è **non concludente**. Un'unione va avanti da sola solo con *OK*. Con ogni altro
 verdetto si ferma, e puoi premere **Unisci comunque**: a volte la pagina più lenta è il prezzo di ciò che volevi.
+Se lo sai già, *da v1.3.0* puoi dirlo prima con **Unisci anche se il sito diventa più lento**: allora si ferma solo per
+uno stato diverso o per gli errori.
 
 Safe Push, il comando `cgctl safe-push`, usa le stesse misure per portare in produzione tutto il codice della prima
 copia. Con *attenzione* o *non concludente* va avanti solo se la richiesta lo forza; con *bloccato* mai.

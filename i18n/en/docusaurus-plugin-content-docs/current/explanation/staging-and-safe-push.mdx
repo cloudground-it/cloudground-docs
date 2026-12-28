@@ -3,7 +3,7 @@ title: Staging, merges and Performance Guard
 description: Why a staging copy is a separate site, how the panel knows who changed what, why a merge can be undone, and how Performance Guard measures a speed difference without being fooled by server noise.
 type: explanation
 prerequisites: []
-version: v1.2.0
+version: v1.3.0
 last_verified: unverified
 sidebar_position: 6
 ---
@@ -128,7 +128,8 @@ A page gets a **blocked** verdict if any of these is true:
 With less certainty, the verdict is **warning**. If the server is too noisy to tell, or there are
 fewer than 20 usable pairs, the verdict is **inconclusive**. A merge carries on by itself only on
 *pass*. On any other verdict it stops, and you can click **Merge anyway**: sometimes a slower page is the price of what you
-wanted.
+wanted. If you already know, *since v1.3.0* you can say so up front with **Merge even if the site gets slower**: then only a
+different status or errors stop it.
 
 Safe Push, the `cgctl safe-push` command, uses the same measurements to take all of the first copy's code to production. On
 *warning* or *inconclusive* it goes ahead only if the request forces it. On *blocked* it never does.
