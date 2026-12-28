@@ -72,7 +72,8 @@ cgctl --wait backup run <site-id>
 ## What gets backed up {#contents}
 
 - Every database of the site that the panel manages on this server. The dump streams straight into
-  restic and never touches the disk.
+  restic and never touches the disk. *Since v1.2.0* it includes the database's procedures, functions
+  and events. Backups made before that lack them, so take a new one after updating.
 - The whole site folder, `/srv/sites/<domain>`: releases, `shared/` (configuration and uploads),
   SFTP keys and the site's `logs/` folder.
 - The only thing left out is `tmp/`, where PHP keeps temporary files and sessions.

@@ -60,7 +60,8 @@ A wildcard certificate doesn't include the aliases: it covers only the domain an
 2. Choose **Install**.
 
 The server rejects a certificate that doesn't match the key, doesn't cover the domain or has already
-expired. A custom certificate takes priority over the Let's Encrypt one, and the panel doesn't renew
+expired. *Since v1.2.0* it also rejects one that nginx would refuse, such as an RSA key under 2048
+bits, and says why. The previous certificate stays in place. A custom certificate takes priority over the Let's Encrypt one, and the panel doesn't renew
 it. To switch back to Let's Encrypt, choose **Back to Let's Encrypt**.
 
 ## Add an alias {#add-an-alias}

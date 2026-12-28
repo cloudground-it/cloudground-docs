@@ -70,7 +70,8 @@ cgctl --wait backup run <site-id>
 ## Cosa c'è in un backup {#contents}
 
 - Ogni database del sito, se il pannello lo gestisce su questo server. Il dump passa direttamente
-  a restic e non viene mai scritto su disco.
+  a restic e non viene mai scritto su disco. *Da v1.2.0* ci sono anche procedure, funzioni ed eventi
+  del database: i backup fatti prima non li hanno, quindi dopo l'aggiornamento fanne uno nuovo.
 - Tutta la cartella del sito, `/srv/sites/<dominio>`: rilasci, `shared/` (configurazione e file
   caricati), chiavi SFTP e la cartella `logs/` del sito.
 - Resta fuori solo `tmp/`, dove PHP tiene file temporanei e sessioni.
