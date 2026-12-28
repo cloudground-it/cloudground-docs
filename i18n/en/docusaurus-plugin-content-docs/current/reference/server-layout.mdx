@@ -113,6 +113,7 @@ The panel has no TCP port of its own. nginx talks to it over the socket `/run/cl
 | `/etc/nginx/sites-enabled/cloudground-panel-bootstrap.conf` | Default servers on :80 and :443, and the panel on :8443 |
 | `/etc/nginx/nginx.conf.cloudground-pre` | `nginx.conf` as it was before the installer ran; restored on uninstall |
 | `/etc/letsencrypt/renewal-hooks/deploy/cloudground-reload-nginx.sh` | Reloads nginx after a certificate renewal |
+| `/var/lib/cloudground-agent/staging/<site-id>/` | *Since v1.2.0.* How a [staging copy](/docs/data/staging-and-safe-push) and production were when they were the same, and what's needed to undo the last merge, for 14 days (directory 0700, files 0600, owned by root) |
 | `/var/lib/cloudground-agent/quarantine/<site-id>/` | *Since v0.3.0.* Files moved to [quarantine](/docs/access/malware-scan#quarantine), each with a `.json` file recording the site, path and SHA-256 hash (directory 0700, files 0600, owned by root) |
 | `/var/lib/cloudground-agent/geo/` | *Since v0.3.0.* Local copy of DB-IP *IP to Country Lite* for [country rules](/docs/access/refuse-visitors#country-data) |
 | `/etc/nginx/conf.d/cloudground-block-<id>.conf` | *Since v0.3.0.* A site's per-site rules; not present for sites without rules |

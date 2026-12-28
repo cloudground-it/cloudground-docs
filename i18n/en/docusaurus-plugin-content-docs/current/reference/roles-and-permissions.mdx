@@ -84,7 +84,7 @@ permission applies to their assigned sites only.
 | Site certificates | yes | yes | views |
 | Purge and warm the cache | yes | yes | views statistics |
 | Releases: deploy, promote, roll back | yes | yes | views |
-| Staging and Safe Push | yes | yes | no |
+| Staging copies, merges and Safe Push | yes | yes | no |
 | Backups: run, restore test, restore | yes | yes | views |
 | Backups: delete, retention, test the repository | yes | no | no |
 | Files: list | yes | yes | views |
@@ -103,6 +103,7 @@ permission applies to their assigned sites only.
 | Functions: create, change, deploy, test, roll back, delete, tokens, domains, functions domain | yes | no | no |
 | Server logs, services, firewall, status and metrics | yes | no | views |
 | Restart services, firewall rules | yes | no | no |
+| Reboot the server, schedule a reboot | yes, from a session | no | sees the scheduled reboot |
 | Turn on the firewall | yes, from a session | no | no |
 | Changes made outside the panel | yes | no | views |
 | Audit log | views | no | views |
@@ -124,6 +125,8 @@ WordPress two-factor sign-in and hardening. **Check WordPress sites for known vu
 change them. Block list changes are session-only routes, like the firewall: an API token gets
 **403**, and `cgctl blocklist` also signs in with an email and password.
 
+*Since v1.2.0.* The row on [rebooting the server](/docs/server/ubuntu-updates#reboot).
+
 *Since v0.9.0.* The rows for [functions](/docs/functions): a server-wide resource, so the rule is `global` for reading and `admin` for every change. An operator sees no functions, and a read-only account sees them but cannot run a test, which goes through the function itself.
 
 ## API tokens {#api-tokens}
@@ -133,8 +136,8 @@ long as that owner is an enabled administrator, and is subject to the same two-s
 rule. Tokens cannot be scoped to a single area. Only administrators can create tokens.
 
 A token can never reach session-only routes: your own account (password, 2FA, sessions, profile),
-users, tokens, the site shell, the routing editor, firewall rules and turning the firewall on, and
-the panel's certificate and updates. It cannot add a "shell" key or open Quarry. All of these return **403**.
+users, tokens, the site shell, the routing editor, firewall rules and turning the firewall on, the
+server's reboot, and the panel's certificate and updates. It cannot add a "shell" key or open Quarry. All of these return **403**.
 
 A database user signed in to Quarry with its own password has no panel role. Its MariaDB privileges
 decide what it can do (see [How Quarry works](/docs/explanation/quarry#mariadb-decides)).

@@ -83,7 +83,7 @@ cgctl --wait sites create shop.example.com laravel \
 
 | Command | Request | What it does |
 | --- | --- | --- |
-| `cgctl staging create <site-id>` | `POST /api/sites/<id>/staging` | Creates the staging copy. |
+| `cgctl staging create <site-id>` | `POST /api/sites/<id>/staging` | Creates the staging copy at `staging.<domain>`. |
 | `cgctl safe-push <site-id> [path ...]` | `POST /api/sites/<id>/safe-push` | Ships staging to production with Safe Push. The `path` arguments are the URL paths Performance Guard measures (for example `/` and `/shop/`). |
 | `cgctl deploy <site-id> <folder>` | `POST /api/sites/<id>/deployments` | Deploys a release from a folder inside the site (`source_dir`). |
 | `cgctl rollback <site-id>` | `POST /api/sites/<id>/rollback` | Rolls back to the previous release. |

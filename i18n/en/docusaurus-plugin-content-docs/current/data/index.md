@@ -8,7 +8,7 @@ hide_table_of_contents: true
 
 <Cards>
   <Card to="/docs/data/purge-the-cache" title="Purge the cache" />
-  <Card to="/docs/data/staging-and-safe-push" title="Staging and Safe Push" />
+  <Card to="/docs/data/staging-and-safe-push" title="Staging copies" />
   <Card to="/docs/data/connect-a-backup-repository" title="Connect a backup repository" />
   <Card to="/docs/data/back-up-a-site" title="Back up a site" />
   <Card to="/docs/data/restore-a-backup" title="Restore a backup" />

@@ -16,13 +16,18 @@ restores the previous release automatically if the new one isn't healthy within 
 ## Check for a new version {#check}
 
 When a newer release is out, the dashboard shows **CloudGround `<version>` is available**, along with
-the version you're running and a **What's new** link. The panel checks when you open it and caches
-the result for six hours.
+the version you're running, a **What's new** link and the **Update now** button. The panel checks
+when you open it and caches the result for six hours.
 
-To turn the check off, open **Settings**, go to the **Panel updates** card, switch off **Check for
-updates when the panel is opened** and click **Save**. The check never installs anything on its own.
+*Since v1.2.0.* In **Settings**, the **Panel updates** card shows the version you're running, whether
+there's a newer one, and when the panel last checked. **Check now** checks again right away, at most
+once a minute. **Update now** only appears when there really is a newer release.
 
-In the same card, **Update channel** controls what you're offered: **Stable** for final releases
+To stop checking when you open the panel, switch off **Check for updates when the panel is opened** in
+the same card and click **Save**. **Check now** still works. The check never installs anything on its
+own.
+
+Also in that card, **Update channel** controls what you're offered: **Stable** for final releases
 only, or **Beta (pre-release versions too)** to include pre-releases.
 
 From the shell, as root on the server:
@@ -36,9 +41,13 @@ changes nothing.
 
 ## Update from the panel {#update-from-the-panel}
 
-1. Click **Update now** on the dashboard. Or go to **Settings**, **Panel updates** card, click
-   **Update now** and confirm.
-2. The panel shows **Update started: the panel will restart.**
+1. Click **Update now**, on the dashboard or in **Settings**, **Panel updates** card, and confirm.
+2. A dialog waits for the panel to come back on the new version. Once it says the new version is
+   running, click **Reload the panel**.
+
+If the new version isn't running after five minutes, the dialog says so and names the version the panel
+is on: see [the result](#check-the-result). If a task is running that the update would cut short, the
+panel names it and doesn't start.
 
 In the API: `POST /api/panel/update`, with `{"version": "<version>"}`, or `{}` for the
 latest release.

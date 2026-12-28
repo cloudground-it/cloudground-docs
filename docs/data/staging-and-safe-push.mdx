@@ -1,91 +1,123 @@
 ---
-title: Staging e Safe Push
-description: Crea una copia privata di un sito, prova lì le modifiche e pubblicale in produzione con Safe Push, che le blocca se rendono il sito più lento.
+title: Copie di staging
+description: Crea copie private di un sito, prova lì le modifiche e unisci in produzione solo quelle che scegli. Se il sito peggiora, tutto torna com'era.
 type: how-to
 prerequisites:
   - Un sito di produzione attivo
   - Un account amministratore oppure operatore assegnato al sito
-  - Per pubblicare tabelle del database, un repository di backup configurato
-version: v0.2.0
+version: v1.2.0
 last_verified: unverified
 sidebar_position: 2
 ---
 
-Lo staging è una copia della produzione su `staging.<dominio>`, protetta da password e non
-indicizzata. Safe Push pubblica il codice dello staging solo dopo che Performance Guard ha
-misurato le due versioni. Il motivo di ogni passaggio è in
-[Staging, Safe Push e Performance Guard](/docs/explanation/staging-and-safe-push).
+Una copia di staging è un sito a sé, con i file e il database della produzione, protetto da password e
+nascosto ai motori di ricerca. Ci lavori quanto vuoi, poi scegli che cosa portare in produzione.
+Come il pannello capisce chi ha cambiato che cosa, e perché misura prima di unire, è in
+[Staging, unioni e Performance Guard](/docs/explanation/staging-and-safe-push).
 
-## Crea lo staging {#create-staging}
+## Crea una copia {#create-staging}
 
 1. Apri il sito di produzione e scegli la scheda **Staging**.
-2. Premi **Crea staging**. Parte l'attività *Clonazione dello staging avviata*.
-3. Quando l'attività finisce, la scheda mostra il dominio dello staging, l'**Utente** e la
-   **Password** che lo proteggono. Premi **Apri sito** per aprirlo, o **Apri lo staging** per
-   gestirlo come un sito.
+2. Premi **Nuova copia** e dalle un **Nome**, per esempio *Nuova grafica*.
+3. Controlla l'**Indirizzo**. La prima copia sta su `staging.<dominio>`, le altre su
+   `staging-<nome>.<dominio>`. La finestra dice se il DNS punta già al server e quanto spazio serve.
+4. Premi **Crea la copia**.
 
-Un sito ha al massimo una copia di staging, e uno staging non si può a sua volta clonare. Un sito
-WordPress con il database esterno non si può clonare.
+Quando la clonazione finisce, apri la copia dall'elenco: trovi l'indirizzo, l'**Utente** e la
+**Password** per entrare. **Gestisci** la apre come un sito qualsiasi, con le sue schede.
 
-Lo staging riceve solo il **database principale** della produzione, in un database suo
-(`site_<id-staging>`, con il suo utente). Gli altri database del sito non vengono copiati: restano
-solo in produzione, e lo staging non li vede.
+Un sito può avere fino a cinque copie. Una copia non si può a sua volta clonare, e non si clonano i siti
+WordPress con il database esterno né le app Node.js e Python. Nella copia va solo il **database
+principale**: gli altri database del sito restano in produzione.
 
-:::note[Il certificato dello staging]
+:::note[Il certificato della copia]
 
-Lo staging nasce senza certificato: finché non ne emetti uno risponde con il certificato autofirmato
-di riserva del server, che il browser rifiuta. Fai puntare al server anche `staging.<dominio>` (un
-record A o AAAA, o un wildcard `*.<dominio>`), poi premi **Apri lo staging**, scheda **SSL**,
-**Emetti / rinnova**, oppure `cgctl --wait cert issue <id-staging>`. **Ricrea lo staging** crea un sito
-nuovo: il certificato va emesso di nuovo.
+Se nelle impostazioni c'è l'e-mail per Let's Encrypt, il pannello chiede il certificato appena la copia è
+pronta: fai puntare prima il suo indirizzo al server, con un record A o AAAA o con un wildcard
+`*.<dominio>`. Se il DNS arriva dopo, apri la copia con **Gestisci**, scheda **SSL**, e premi
+**Emetti / rinnova**.
 
 :::
 
-## Confronta staging e produzione {#compare}
+## Guarda che cosa è cambiato {#compare}
 
-La sezione **Differenze tra staging e produzione** elenca i file *aggiunti*, *modificati* e
-*rimossi* sullo staging. Premi **Aggiorna** dopo una modifica. Il confronto salta
-`wp-content/uploads` e le cartelle `.git`, e si ferma a 1000 file per elenco: oltre, la pagina
-dice *Elenco troncato*.
+Apri la copia. Il pannello la confronta con la produzione e raggruppa le differenze: WordPress, ogni plugin,
+ogni tema, i media mese per mese, le altre cartelle. Dopo una modifica premi **Confronta di nuovo**.
 
-## Pubblica tutto il codice {#publish-everything}
+- **Da decidere**: cose cambiate sia nella copia sia in produzione. Scegli **Tieni quella in produzione**
+  oppure **Usa quella della copia**. Finché ne manca una, non si può unire.
+- **Cambiati nella copia**: è già tutto selezionato. Togli la spunta a ciò che deve restare nella copia.
+  Apri una voce per vedere i file; in un tema o tra i media puoi togliere anche un file solo. WordPress e
+  i plugin si uniscono interi.
+- **Database**: niente è selezionato. Le tabelle che scegli *sostituiscono* quelle della produzione. Quelle
+  con utenti, e nei negozi quelle con ordini, clienti, pagine e prodotti, non si uniscono mai.
 
-1. Nel riquadro **Safe Push**, scrivi in **Pagine da misurare** i percorsi da confrontare,
-   separati da spazi o virgole (al massimo 10, ognuno inizia con `/`). Il valore iniziale è `/`.
-2. Premi **Pubblica tutto** e conferma.
-3. Segui l'attività. Performance Guard chiede ogni pagina 200 volte allo staging e 200 alla
-   produzione, poi il rilascio viene costruito, attivato e verificato. Per una pagina che PHP genera in
-   60 ms tutto dura circa 30 secondi; a 300 ms circa 2 minuti per pagina.
-4. Apri la scheda **Rilasci**: il nuovo rilascio è *attivo*, oppure *bloccato* con il motivo.
-   Premi **Guard: …** sulla riga per vedere il rapporto.
+**Confronta** accanto a un file di testo mostra le righe diverse.
 
-## Pubblica solo alcuni file {#publish-selection}
+Ciò che è cambiato soltanto in produzione è più in basso, in **Aggiorna dalla produzione**: un'unione
+non lo tocca.
 
-1. Nell'elenco delle differenze, seleziona i file da pubblicare. Per aggiungere un percorso che
-   non è nell'elenco, scrivilo in **Aggiungi un file o una cartella** e premi **Aggiungi**.
-2. Premi **Pubblica la selezione** e conferma.
+## Unisci in produzione {#merge}
 
-Il rilascio parte dal codice della produzione, con i percorsi scelti presi dallo staging.
-`wp-config.php` e i percorsi sotto `wp-content/uploads` non si possono scegliere: la
-configurazione e i file caricati restano sempre quelli della produzione.
+1. Premi **Unisci in produzione** e rileggi l'elenco di ciò che cambia.
+2. In **Pagine da misurare** scrivi i percorsi più importanti, separati da spazi: al massimo 10, ognuno
+   inizia con `/`.
+3. Se hai scelto delle tabelle, scrivi il dominio di produzione per confermare.
+4. Premi **Unisci in produzione**. Puoi chiudere la pagina: continua sul server.
 
-## Pubblica tabelle del database {#publish-tables}
+La pagina mostra a che punto è:
 
-Le tabelle vanno dal database principale dello staging a quello della produzione. Gli altri database
-della produzione non cambiano mai con una pubblicazione.
+1. **Misura delle pagine**: confronta la copia con la produzione. Per una pagina che PHP genera in 60 ms
+   servono circa 30 secondi, a 300 ms circa 2 minuti.
+2. **Salvataggio**: mette da parte i file che sta per sostituire.
+3. **File**, **Media**, **Database**: solo quelli che servono.
+4. **Verifica**: ricontrolla la produzione. Se una pagina dà errori che prima non dava, rimette tutto com'era.
 
-1. Nel riquadro **Tabelle del database**, seleziona le tabelle (da 1 a 50).
-2. Premi **Pubblica le tabelle**, scrivi il dominio di produzione per confermare e conferma.
+Gli indirizzi della copia nelle tabelle diventano quelli della produzione, e `wp-config.php` non cambia mai.
 
-Prima di toccare la produzione, il pannello fa uno snapshot di sicurezza e lo verifica con un
-ripristino di prova. Se lo snapshot non supera la prova, la produzione resta com'era. Le tabelle
-segnate *dati live protetti* non si possono pubblicare: utenti, e sui negozi ordini, clienti e
-sessioni.
+## Se l'unione non va in porto {#stopped}
 
-## Ricrea lo staging {#recreate}
+| Che cosa dice | La produzione | Che cosa fare |
+| --- | --- | --- |
+| **Unione fermata: la copia risponde peggio** | non è cambiata | Premi **Misure** per vedere quale pagina. Correggi la copia e riprova, oppure premi **Unisci comunque**. |
+| **Unione fermata: misure non affidabili** | non è cambiata | Il server era troppo occupato. Riprova più tardi. |
+| **Unione non riuscita**, *La produzione non è cambiata* | non è cambiata | Leggi il motivo. Se qualcosa è cambiato dopo il confronto, premi **Confronta di nuovo** e scegli ancora. |
+| **Unione non riuscita**, *La produzione è tornata com'era* | com'era prima | Leggi il motivo, correggi la copia e riprova. |
+| **Unione non riuscita**, *La produzione è rimasta a metà* | da rimettere a posto | Premi **Annulla l'unione**. |
 
-Premi **Ricrea lo staging** e scrivi il dominio dello staging per confermare. Lo staging attuale,
-file e database, viene eliminato e sostituito da una nuova copia della produzione.
+## Annulla un'unione {#undo}
+
+In **Unioni fatte** premi **Annulla l'unione**. File, media e tabelle tornano com'erano prima, tutti insieme.
+La copia non cambia, quindi puoi correggerla e unire di nuovo.
+
+- Si annulla solo l'unione più recente, per 14 giorni.
+- Ciò che è stato scritto *dopo* nelle tabelle unite va perso.
+- Se in produzione qualcuno ha cambiato un file unito, il pannello si ferma e dice quale: annullando
+  perderesti quella modifica.
+
+Eliminare la copia chiude questa possibilità.
+
+## Aggiorna la copia dalla produzione {#update}
+
+Premi **Aggiorna la copia** e scegli:
+
+- **Tieni le mie modifiche**: arriva solo ciò che è cambiato in produzione. Dove hai lavorato tu resta la tua
+  versione. Se selezioni **Prendi anche il database della produzione**, i contenuti e le impostazioni della
+  copia vengono sostituiti.
+- **Riparti dalla produzione**: file e database tornano uguali alla produzione. Scrivi il dominio della copia
+  per confermare: ciò che avevi cambiato va perso.
+
+Indirizzo, password, certificato e chiavi della copia restano gli stessi.
+
+## Rinomina o elimina una copia {#rename-or-delete}
+
+Dal menu **⋯** della copia: **Rinomina** cambia il nome e non l'indirizzo, **Elimina la copia** cancella i suoi
+file, il database e l'indirizzo. La produzione non cambia.
+
+## Le copie create prima della versione 1.2.0 {#older-copies}
+
+Per queste il pannello non sa da che parte è avvenuta una modifica: quasi ogni differenza è *Da decidere*. Puoi
+rispondere una per una, oppure premere **Aggiorna la copia** e **Riparti dalla produzione**: da lì in poi lo saprà.
 
 ## Da riga di comando {#cli}
 
@@ -94,9 +126,11 @@ cgctl --wait staging create <site-id>
 cgctl --wait safe-push <site-id> / /shop/
 ```
 
-`<site-id>` è il numero del sito di produzione; i percorsi dopo l'id sono le pagine da misurare.
-Senza percorsi, Performance Guard misura `/` e `/?cloudground-probe=uncached`.
+`<site-id>` è il numero del sito di produzione. Questi comandi lavorano sulla prima copia, `staging.<dominio>`.
+`safe-push` non chiede che cosa unire: porta in produzione **tutto il codice** della copia, se le pagine
+indicate passano la misura. Senza percorsi misura `/` e `/?cloudground-probe=uncached`.
 
 ## Prossimo passo {#next}
 
-Se un rilascio pubblicato non va, [torna a un rilascio precedente](/docs/data/roll-back-a-release).
+Un'unione che contiene codice è anche un rilascio: lo trovi tra gli altri in
+[Torna a un rilascio precedente](/docs/data/roll-back-a-release).

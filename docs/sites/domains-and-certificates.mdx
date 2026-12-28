@@ -58,7 +58,8 @@ Il wildcard non usa gli alias: copre solo il dominio e i suoi sottodomini.
 2. Scegli **Installa**.
 
 Il server rifiuta un certificato che non corrisponde alla chiave, che non copre il dominio o che è già
-scaduto. Un certificato personalizzato ha la precedenza su quello di Let's Encrypt, e il pannello non lo
+scaduto. *Da v1.2.0* rifiuta anche quello che nginx non accetterebbe, per esempio una chiave RSA sotto i
+2048 bit, e dice perché: resta attivo il certificato di prima. Un certificato personalizzato ha la precedenza su quello di Let's Encrypt, e il pannello non lo
 rinnova. Per tornare a Let's Encrypt scegli **Torna a Let's Encrypt**.
 
 ## Aggiungi un alias {#add-an-alias}

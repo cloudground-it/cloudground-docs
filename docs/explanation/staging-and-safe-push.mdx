@@ -1,21 +1,22 @@
 ---
-title: Staging, Safe Push e Performance Guard
-description: Perché lo staging è un sito a sé, come Safe Push decide se pubblicare e come Performance Guard misura una differenza di velocità senza farsi ingannare dal rumore del server.
+title: Staging, unioni e Performance Guard
+description: Perché una copia di staging è un sito a sé, come si capisce chi ha cambiato che cosa, perché un'unione si può annullare e come Performance Guard misura una differenza di velocità senza farsi ingannare dal rumore del server.
 type: explanation
 prerequisites: []
-version: v0.2.0
+version: v1.2.0
 last_verified: unverified
 sidebar_position: 6
 ---
 
-Lo staging è una copia della produzione su cui provare una modifica. Safe Push la pubblica solo
-se non rende il sito più lento, più pesante o rotto. Performance Guard misura.
+Una copia di staging serve a provare una modifica senza rischi. Unendola in produzione restano due domande:
+che cosa portare, e che cosa succede se va male. Il pannello risponde alla prima ricordando com'erano i due siti
+quando erano uguali, alla seconda misurando prima e tenendo da parte ciò che sostituisce.
 
-## Lo staging è un sito vero {#a-real-site}
+## Una copia è un sito vero {#a-real-site}
 
-La copia di staging è un sito come gli altri: ha utente di sistema, cartella,
-database, pool PHP e vhost propri, su `staging.<dominio>`. Quando la crei, il
-pannello:
+Una copia di staging è un sito come gli altri: ha utente di sistema, cartella, database, pool PHP e vhost
+propri. Per questo un sito può averne al massimo cinque: ognuna occupa spazio e memoria come un sito. Quando ne
+crei una, il pannello:
 
 - copia il rilascio attivo e i file caricati della produzione, senza seguire collegamenti, così la
   copia non può arrivare ai file della produzione;
@@ -30,42 +31,75 @@ pannello:
   usata dai blocchi;
 - chiede ai motori di ricerca di non indicizzarlo e lo protegge con una password.
 
+## Chi ha cambiato che cosa {#who-changed-what}
+
+Confrontare due siti dice che un file è diverso, non chi l'ha cambiato. Se un'immagine c'è solo in produzione,
+l'hai eliminata tu dalla copia o l'ha caricata un cliente ieri? Prendere la risposta sbagliata cancella il lavoro
+di qualcuno.
+
+Per questo, appena la copia è pronta, il pannello annota com'è ogni file e ogni tabella in quel momento: il punto
+in cui i due siti erano uguali. A ogni confronto guarda ciascun lato rispetto a quel punto:
+
+- è cambiato solo nella copia: si può unire;
+- è cambiato solo in produzione: un'unione non lo tocca;
+- è cambiato da entrambe le parti: decidi tu.
+
+Un plugin cambiato da entrambe le parti è una decisione sola, perché metà di una versione e metà dell'altra
+potrebbero non funzionare insieme. Una cartella dell'upload no: due immagini diverse non si disturbano.
+
+L'annotazione si aggiorna a ogni unione e a ogni aggiornamento dalla produzione. Sta in una cartella del server che
+solo il pannello può scrivere: chi può modificare i file di un sito non può cambiare ciò che un'unione farà.
+
 ## Cosa si pubblica {#what-is-published}
 
-**Il codice.** Safe Push costruisce un nuovo rilascio della produzione dal rilascio attivo dello
-staging, oppure dal codice della produzione con solo i percorsi scelti presi dallo staging. In
-entrambi i casi `wp-config.php` e i file caricati restano quelli della produzione: un rilascio
-che arriva dallo staging non ne porta le credenziali.
+**Il codice.** Un'unione costruisce un nuovo rilascio partendo dal codice della produzione, con le sole modifiche
+scelte prese dalla copia. `wp-config.php` resta quello della produzione: un rilascio che arriva da una copia non
+ne porta le credenziali.
 
-**Le tabelle.** Il database principale si pubblica a parte, tabella per tabella, da quello dello
-staging a quello della produzione; gli altri database restano fuori. Alcune tabelle non si
-pubblicano mai, perché in produzione contengono dati vivi che lo staging ha in una versione
-vecchia:
+**I media.** I file caricati non fanno parte di un rilascio, perché tutti i rilasci usano la stessa cartella. Quelli
+scelti vengono copiati lì, uno per uno, accanto a ciò che i visitatori hanno caricato nel frattempo.
+
+**Le tabelle.** Il database principale si unisce tabella per tabella: quella della copia prende il posto di quella
+della produzione, righe comprese. Due tabelle non si possono mescolare riga per riga, perché lo stesso numero può
+indicare due contenuti diversi. Per questo nessuna è scelta in partenza. Alcune non si uniscono mai, perché in
+produzione contengono dati vivi che la copia ha in una versione vecchia:
 
 - gli utenti di WordPress (`*_users`, `*_usermeta`);
 - su un negozio, anche post, metadati e commenti (dove vivono ordini e recensioni) e le tabelle di
   ordini, sessioni, clienti, token di pagamento, download, scorte riservate e chiavi API.
 
 Un sito è un negozio se è di tipo WooCommerce, se usa il profilo *commerce*, o se il suo database
-ha tabelle di WooCommerce installato a mano. Prima di sostituire le tabelle, il pannello fa uno
-snapshot di sicurezza della produzione e lo verifica; dopo, riporta gli indirizzi delle tabelle
-pubblicate a quello che WordPress usa in produzione (con o senza `www.`) e rimette il valore di
+ha tabelle di WooCommerce installato a mano. Dopo aver sostituito le tabelle, il pannello riporta i loro
+indirizzi a quello che WordPress usa in produzione (con o senza `www.`) e rimette il valore di
 `blog_public` della produzione, perché quello dello staging ne bloccherebbe l'indicizzazione.
 
-## Il flusso di Safe Push {#flow}
+## Perché un'unione si può annullare {#why-undo}
+
+Prima di cambiare la produzione, il pannello mette da parte la versione di ogni file che sostituisce o elimina. Delle
+tabelle fa una copia e prova subito a ripristinarla in un database temporaneo: una copia che non si ripristina non
+serve. Solo dopo tocca il sito.
+
+Per questo non serve un backup configurato, e per questo si torna indietro in due casi: quando lo chiedi tu, e da
+solo quando la verifica finale trova la produzione peggiorata. Il ripristino riguarda soltanto ciò che l'unione ha
+cambiato: un ordine arrivato nel frattempo resta.
+
+Il pannello conserva solo l'unione più recente, per 14 giorni. Annullare la penultima lasciando l'ultima darebbe un
+sito che non è mai esistito, e i dati messi da parte occupano spazio quanto gli originali.
+
+## Il percorso di un'unione {#flow}
 
 ```mermaid
 flowchart TD
-  P["Produzione"] -->|"Crea staging: copia file e database"| S["Staging"]
+  P["Produzione"] -->|"Nuova copia: file e database"| S["Copia di staging"]
   S -->|"Modifiche e prove"| S
-  S -->|"Safe Push"| G["Performance Guard misura staging e produzione"]
+  S -->|"Unisci ciò che hai scelto"| G["Performance Guard misura copia e produzione"]
   G --> V{"Verdetto"}
-  V -->|"bloccato, oppure attenzione o non concludente senza forzare"| B["Rilascio bloccato: la produzione non cambia"]
-  V -->|"OK"| R["Costruisce il rilascio"]
-  R -->|"current punta al nuovo rilascio"| A["Rilascio attivo"]
-  A --> C{"Controllo dopo la promozione"}
-  C -->|"stato o errori peggiorati"| RB["Rollback automatico al rilascio di prima"]
-  C -->|"stesso stato, nessun errore in più"| OK["Rilascio confermato"]
+  V -->|"ogni altro verdetto, senza Unisci comunque"| B["Unione fermata: la produzione non cambia"]
+  V -->|"OK"| R["Mette da parte ciò che sostituisce"]
+  R --> A["File, media e tabelle in produzione"]
+  A --> C{"Verifica della produzione"}
+  C -->|"stato o errori peggiorati"| RB["Rimette tutto com'era"]
+  C -->|"stesso stato, nessun errore in più"| OK["Unione completata"]
 ```
 
 ## Come misura Performance Guard {#how-guard-measures}
@@ -96,8 +130,11 @@ Una pagina dà un verdetto **bloccato** se:
   32 MiB).
 
 Con meno certezza il verdetto è **attenzione**; quando il server oscilla troppo per decidere, o ci
-sono meno di 20 coppie misurabili, è **non concludente**. Safe Push pubblica con *OK*; con
-*attenzione* o *non concludente* solo se la richiesta lo forza; con *bloccato* mai.
+sono meno di 20 coppie misurabili, è **non concludente**. Un'unione va avanti da sola solo con *OK*. Con ogni altro
+verdetto si ferma, e puoi premere **Unisci comunque**: a volte la pagina più lenta è il prezzo di ciò che volevi.
+
+Safe Push, il comando `cgctl safe-push`, usa le stesse misure per portare in produzione tutto il codice della prima
+copia. Con *attenzione* o *non concludente* va avanti solo se la richiesta lo forza; con *bloccato* mai.
 
 La soglia è 10% perché staging e produzione sono siti diversi, con database e cache propri, e lo
 stesso codice può differire di qualche punto. I 200 giri bastano a vedere un
@@ -110,9 +147,10 @@ genera in 60 ms e circa due minuti a 300 ms.
 Appena il nuovo rilascio è attivo, la cache è vuota e PHP ha appena ricaricato: i tempi non sono
 confrontabili e non vengono giudicati. Performance Guard manda 20 richieste per pagina alla
 produzione e controlla solo stato ed errori. Se una pagina risponde con uno stato diverso da
-prima, o con più errori, il pannello torna al rilascio di prima e segna quello nuovo come
-peggiorato, così non torna più online per errore.
+prima, o con più errori, il pannello torna al rilascio di prima, rimette al loro posto media e tabelle, e segna il
+rilascio nuovo come peggiorato, così non torna più online per errore. Dopo **Unisci comunque** accetta anche lo stato che
+la pagina aveva nella copia: è quello che hai scelto.
 
 ## Prossimo passo {#next}
 
-[Staging e Safe Push](/docs/data/staging-and-safe-push): i passi nel pannello.
+[Copie di staging](/docs/data/staging-and-safe-push): i passi nel pannello.

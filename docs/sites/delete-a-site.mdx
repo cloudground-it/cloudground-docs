@@ -1,6 +1,6 @@
 ---
 title: Elimina un sito
-description: Elimina un sito con tutto quello che il pannello ha creato per lui, compresa la sua copia di staging.
+description: Elimina un sito con tutto quello che il pannello ha creato per lui, comprese le sue copie di staging.
 type: how-to
 prerequisites:
   - Un account amministratore
@@ -11,7 +11,7 @@ sidebar_position: 8
 
 :::danger[Non si può annullare]
 
-L'eliminazione cancella i file del sito, il suo database e la sua copia di staging. Se ti servono,
+L'eliminazione cancella i file del sito, il suo database e le sue copie di staging. Se ti servono,
 fai prima un backup e verifica che il ripristino di prova sia passato.
 
 :::
@@ -73,7 +73,7 @@ restic forget --prune <id> <id>
 Il sito resta nella lista con lo stato **errore** e l'attività dice quale passo non è riuscito. Correggi
 la causa e scegli di nuovo **Elimina**.
 
-Eliminare un sito di produzione elimina prima la sua copia di staging. Se annulli l'attività tra le due,
+Eliminare un sito di produzione elimina prima le sue copie di staging. Se annulli l'attività prima che tocchi alla produzione,
 la produzione resta e torna allo stato di prima.
 
 ## Prossimo passo {#next}

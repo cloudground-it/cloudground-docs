@@ -1,9 +1,9 @@
 ---
 title: Install Ubuntu updates
-description: See the server's pending packages, security ones first, install them from the panel and notice when a reboot is needed.
+description: See the server's pending packages, security ones first, install them from the panel and reboot the server, now or at a time you choose.
 type: how-to
 prerequisites:
-  - An administrator account to install updates; any administrator or read-only account can look
+  - An administrator account to install updates and reboot; any administrator or read-only account can look
 version: v0.4.0
 last_verified: unverified
 sidebar_position: 5
@@ -35,7 +35,7 @@ The task's last line says how many packages were upgraded and whether a reboot i
 
 :::warning
 Services whose packages are upgraded restart, so sites can pause for a moment. A configuration
-file you changed keeps your version. The panel never reboots the server.
+file you changed keeps your version. An upgrade never reboots the server.
 :::
 
 An upgrade holds off a panel update and an uninstall until it ends. Do not stop it: an interrupted
@@ -45,7 +45,37 @@ upgrade leaves the package manager half done.
 
 Some updates take effect only after a restart. When one needs it, the card and the Dashboard say
 **The server needs a reboot** and name the packages that asked for it. Sites
-are down while the server restarts, so choose a quiet moment. Restart it yourself, for example with `reboot` over SSH.
+and the panel are down while the server restarts, so choose a quiet moment.
+
+*Since v1.2.0* you reboot from the panel; before that, run `reboot` over SSH.
+
+1. In **Services**, click **Reboot the server** in the notice, or **Reboot now** in the **Reboot the
+   server** card at the bottom of the page. The card is always there, even when no update asks for a
+   reboot.
+2. Type the server's address to confirm.
+3. Keep the page open: it waits for the server to come back and tells you if a service did not start.
+
+The reboot is refused while a task it would leave half done is running, such as a backup, a restore or
+a release, while `apt` is installing packages (Ubuntu's own automatic updates included) and while the
+panel is being updated. Try again once that has finished.
+
+Only someone signed in to the panel can reboot the server: an API token and an MCP client cannot.
+
+### Schedule a reboot {#schedule-a-reboot}
+
+*Since v1.2.0.* In the **Reboot the server** card, pick a date and time, in your own time zone and up to
+30 days ahead, and click **Schedule**. One reboot can be scheduled at a time. The **Dashboard** shows
+it to every administrator, and **Cancel the reboot** removes it.
+
+When the time comes:
+
+- if a task is running, the reboot waits for it, for up to an hour. No other scheduled backup starts
+  meanwhile: they run after the reboot;
+- if it is still not possible after an hour, the reboot is skipped and an
+  [alert](./alerts-and-notifications.mdx) says why;
+- if the panel is down at that moment, the reboot is skipped and not made up for later.
+
+Rebooting now removes the scheduled reboot.
 
 ## Next step {#next}
 

@@ -461,17 +461,18 @@ function useGroups(): Group[] {
           title: 'Staging',
           text: translate({
             id: 'features.deploys.staging.text',
-            message: 'Una copia del sito su cui provare le modifiche. Da lì non parte nessuna email.',
+            message:
+              'Fino a cinque copie private per sito, con file e database propri, su cui provare le modifiche. Da lì non parte nessuna email.',
           }),
           to: '/docs/data/staging-and-safe-push',
         },
         {
           id: 'safepush',
-          title: 'Safe Push',
+          title: translate({id: 'features.deploys.safepush.title', message: 'Unione in produzione'}),
           text: translate({
             id: 'features.deploys.safepush.text',
             message:
-              'Porta le modifiche in produzione solo se le misure di Performance Guard reggono, dopo uno snapshot di sicurezza di produzione.',
+              'Scegli che cosa portare: un plugin, un tema, i media, una tabella. Performance Guard misura prima e controlla dopo, e se il sito peggiora tutto torna com’era.',
           }),
           to: '/docs/data/staging-and-safe-push',
         },
@@ -733,7 +734,7 @@ function useGroups(): Group[] {
           text: translate({
             id: 'features.security.ubuntu.text',
             message:
-              'I pacchetti in sospeso, quelli di sicurezza per primi, installati tutti o solo quelli di sicurezza. E un avviso quando serve un riavvio.',
+              'I pacchetti in sospeso, quelli di sicurezza per primi, installati tutti o solo quelli di sicurezza. E il riavvio del server, subito o a un orario scelto.',
           }),
           to: '/docs/server/ubuntu-updates',
           since: 'v0.4.0',

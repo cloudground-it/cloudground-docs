@@ -29,6 +29,7 @@ service stopping.
 | **Vulnerability** | *Since v0.3.0.* A WordPress site has a known vulnerability in WordPress core, a plugin or a theme (see [check WordPress for vulnerabilities](/docs/access/wordpress-vulnerabilities)). It fires again when a new one turns up. | error if high or critical, otherwise warning |
 | **Malware** | *Since v0.3.0.* The [malware scan](/docs/access/malware-scan) finds infected files on a site. | error |
 | **Configuration** | Files the panel manages were changed outside the panel. | warning |
+| **Reboot** | *Since v1.2.0.* A [scheduled reboot](/docs/server/ubuntu-updates#schedule-a-reboot) was skipped or failed. | warning; error if the server did not restart |
 | Release | The site is serving a different release from the one on record, or a release didn't finish its post-promotion check. | warning |
 
 Operators only see alerts for their own sites. All other roles see every alert.
@@ -107,7 +108,7 @@ untranslated.
 | `text`, `content` | The same message, in the administrators' language: level, site and text. Tasks are named in plain words. |
 | `cloudground.id` | The alert's ID. It stays the same as long as the condition doesn't change. |
 | `cloudground.level` | `error` or `warning`. |
-| `cloudground.kind` | The kind: `certificate`, `task`, `service`, `uptime`, `usage`, `vulnerability`, `malware`, `drift` or `deploy`. |
+| `cloudground.kind` | The kind: `certificate`, `task`, `service`, `uptime`, `usage`, `vulnerability`, `malware`, `drift`, `deploy` or `reboot`. |
 | `cloudground.site` | The site's domain. Omitted for server-wide alerts. |
 | `cloudground.task_kind` | Only on `task` alerts: the task's internal name, for example `backup.run`. |
 | `cloudground.at` | When the alert happened, in RFC 3339 format: when the failed task started, when the site stopped responding, when the certificate expires. Can be missing. |

@@ -1,6 +1,6 @@
 ---
 title: Delete a site
-description: Delete a site, including its staging copy and everything else the panel created for it.
+description: Delete a site, including its staging copies and everything else the panel created for it.
 type: how-to
 prerequisites:
   - An administrator account
@@ -11,7 +11,7 @@ sidebar_position: 8
 
 :::danger[You can't undo this]
 
-Deleting a site removes its files, its database and its staging copy. If you might need them, take a
+Deleting a site removes its files, its database and its staging copies. If you might need them, take a
 backup first and make sure its restore test passed.
 
 :::
@@ -73,7 +73,7 @@ each `<id>` is a snapshot ID from the first command's output. For an S3 reposito
 The site stays in the list with the status **error**, and the task names the step that failed. Fix the
 cause and choose **Delete** again.
 
-Deleting a production site deletes its staging copy first. If you cancel the task between the two,
+Deleting a production site deletes its staging copies first. If you cancel the task before it gets to production,
 production stays and returns to its previous status.
 
 ## Next step {#next}
