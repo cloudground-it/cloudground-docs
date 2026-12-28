@@ -33,8 +33,12 @@ The relay's password stays in the panel and the site does not see it.
 | **TLS** | 465 | Encrypted from the first byte. |
 | **None** | 25 | No encryption. The panel refuses to send a password over it, unless the relay is this server itself. |
 
-Leave **Port** empty to take the port of the chosen security. The test message takes the same
-path as a site's mail; if the relay refuses it, the panel shows the relay's answer.
+Leave **Port** empty to take the port of the chosen security. Port 465 always wants **TLS**:
+*since v1.2.1* the panel uses it that way even with STARTTLS chosen, and the form warns when the port and
+the security don't match. Before that, no email was sent with 465 and STARTTLS.
+
+The test message takes the same path as a site's mail; if the relay refuses it, the panel shows the
+relay's answer.
 
 ## Give a site its own settings {#per-site}
 
