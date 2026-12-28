@@ -5,7 +5,7 @@ type: how-to
 prerequisites:
   - An active production site
   - An administrator account, or an operator assigned to the site
-version: v1.2.0
+version: v1.3.0
 last_verified: unverified
 sidebar_position: 2
 ---
@@ -61,8 +61,10 @@ What changed only in production is further down, under **Update from production*
 1. Click **Merge into production** and read through what's about to change.
 2. Under **Pages to measure**, enter your most important paths, separated by spaces: up to 10, each
    starting with `/`.
-3. If you picked any tables, type the production domain to confirm.
-4. Click **Merge into production**. You can close the page. It carries on on the server.
+3. *Since v1.3.0* If the new site is bound to be slower, for example because production is still a nearly empty
+   WordPress, tick **Merge even if the site gets slower**. The merge still stops if a page of the copy fails.
+4. If you picked any tables, type the production domain to confirm.
+5. Click **Merge into production**. You can close the page. It carries on on the server.
 
 The page shows how far it has got:
 
@@ -82,7 +84,9 @@ If you merged them with an earlier version, look for the copy's address in produ
 
 | What it says | Production | What to do |
 | --- | --- | --- |
-| **Merge stopped: the copy does worse** | hasn't changed | Click **Measurements** to see which page. Fix the copy and try again, or click **Merge anyway**. |
+| **Merge stopped: the copy is slower** | hasn't changed | The page and its two times are shown below. If production is still a nearly empty site, that's normal: click **Merge anyway**. Otherwise make the copy faster and try again. |
+| **Merge stopped: the copy uses more resources** | hasn't changed | The copy makes more queries or uses more memory: see **Measurements**. If you expected that, click **Merge anyway**. |
+| **Merge stopped: the copy does worse** | hasn't changed | A page of the copy fails, or answers with another status: it's shown below. Fix the copy and try again. |
 | **Merge stopped: the measurements aren't reliable** | hasn't changed | The server was too busy. Try again later. |
 | **The merge failed**, *Production hasn't changed* | hasn't changed | Read the reason. If something changed after the comparison, click **Compare again** and choose again. |
 | **The merge failed**, *Production is back as it was* | as it was before | Read the reason, fix the copy and try again. |

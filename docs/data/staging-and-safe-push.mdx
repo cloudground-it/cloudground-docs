@@ -5,7 +5,7 @@ type: how-to
 prerequisites:
   - Un sito di produzione attivo
   - Un account amministratore oppure operatore assegnato al sito
-version: v1.2.0
+version: v1.3.0
 last_verified: unverified
 sidebar_position: 2
 ---
@@ -62,8 +62,11 @@ non lo tocca.
 1. Premi **Unisci in produzione** e rileggi l'elenco di ciò che cambia.
 2. In **Pagine da misurare** scrivi i percorsi più importanti, separati da spazi: al massimo 10, ognuno
    inizia con `/`.
-3. Se hai scelto delle tabelle, scrivi il dominio di produzione per confermare.
-4. Premi **Unisci in produzione**. Puoi chiudere la pagina: continua sul server.
+3. *Da v1.3.0* Se il sito nuovo sarà per forza più lento, per esempio perché in produzione c'è ancora un
+   WordPress quasi vuoto, seleziona **Unisci anche se il sito diventa più lento**. L'unione si ferma comunque se
+   una pagina della copia dà errore.
+4. Se hai scelto delle tabelle, scrivi il dominio di produzione per confermare.
+5. Premi **Unisci in produzione**. Puoi chiudere la pagina: continua sul server.
 
 La pagina mostra a che punto è:
 
@@ -82,7 +85,9 @@ Se le hai unite con una versione precedente, cerca l'indirizzo della copia nel d
 
 | Che cosa dice | La produzione | Che cosa fare |
 | --- | --- | --- |
-| **Unione fermata: la copia risponde peggio** | non è cambiata | Premi **Misure** per vedere quale pagina. Correggi la copia e riprova, oppure premi **Unisci comunque**. |
+| **Unione fermata: la copia è più lenta** | non è cambiata | Sotto trovi la pagina e i due tempi. Se in produzione c'è ancora un sito quasi vuoto è normale: premi **Unisci comunque**. Altrimenti rendi più veloce la copia e riprova. |
+| **Unione fermata: la copia consuma di più** | non è cambiata | La copia fa più query o usa più memoria: i dettagli sono in **Misure**. Se te lo aspetti, premi **Unisci comunque**. |
+| **Unione fermata: la copia risponde peggio** | non è cambiata | Una pagina della copia dà errore, o risponde con un altro stato: sotto trovi quale. Correggi la copia e riprova. |
 | **Unione fermata: misure non affidabili** | non è cambiata | Il server era troppo occupato. Riprova più tardi. |
 | **Unione non riuscita**, *La produzione non è cambiata* | non è cambiata | Leggi il motivo. Se qualcosa è cambiato dopo il confronto, premi **Confronta di nuovo** e scegli ancora. |
 | **Unione non riuscita**, *La produzione è tornata com'era* | com'era prima | Leggi il motivo, correggi la copia e riprova. |
