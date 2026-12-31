@@ -5,7 +5,7 @@ type: how-to
 prerequisites:
   - A panel account to view alerts
   - An administrator account to set up the webhook
-version: v0.4.0
+version: v1.3.1
 last_verified: unverified
 sidebar_position: 4
 ---
@@ -70,10 +70,9 @@ Mattermost incoming webhooks.
 3. In the **Notifications** section, paste the URL into **Webhook**.
 4. Click **Save**.
 
-Every five minutes, the panel sends each undismissed alert it hasn't sent in the last six hours, in
-the administrators' language, formatted as `CloudGround ERROR on <site>: <text>`. So until you dismiss
-an alert, it repeats every six hours. A failed send is retried on the next round. The language is
-the one chosen by the first enabled administrator who set one.
+An alert arrives within five minutes, formatted as `CloudGround ERROR on <site>: <text>`. While it
+stays open and you haven't dismissed it, [it repeats](#reminders). A failed send is retried five
+minutes later. The language is the one chosen by the first enabled administrator who set one.
 
 The URL must use `https` (an `http://` URL is rejected when you save) and point to a public address.
 When sending, the panel refuses local and private addresses, including this server's own, and
@@ -134,6 +133,20 @@ fails, the alert goes out again on the next round on every channel: no channel m
 repeat on the channel that worked.
 
 {/* TODO(verify): the alert email as a real relay delivers it, its subject and text. */}
+
+## How often an alert repeats {#reminders}
+
+An alert that is still open and not dismissed is sent again, on every channel:
+
+- **every six hours**, for every kind except **Vulnerability**;
+- **once a week**, for **Vulnerability** alerts. *Since v1.3.1*; before that, they repeated every six
+  hours too.
+
+Vulnerability reminders for several sites go out together. The panel checks the sites again before
+sending them: if you've already updated the plugin, even from WordPress itself, the alert clears and
+no reminder goes out. A new vulnerability is sent right away, without waiting for the week to pass.
+With the [vulnerability check](/docs/access/wordpress-vulnerabilities#turn-it-off) off, there are no
+reminders.
 
 ## Next step {#next}
 

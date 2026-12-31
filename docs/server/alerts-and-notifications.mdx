@@ -5,7 +5,7 @@ type: how-to
 prerequisites:
   - Un account nel pannello per leggere gli avvisi
   - Un account amministratore per configurare il webhook
-version: v0.4.0
+version: v1.3.1
 last_verified: unverified
 sidebar_position: 4
 ---
@@ -69,10 +69,9 @@ di Slack, Discord o Mattermost.
 3. Nella sezione **Notifiche**, incolla l'URL in **Webhook**.
 4. Premi **Salva**.
 
-Ogni cinque minuti il pannello manda ogni avviso non archiviato che non ha notificato nelle ultime
-sei ore, nella lingua degli amministratori, nella forma `CloudGround ERRORE su <sito>: <testo>`. Finché
-non lo archivi, un avviso torna quindi ogni sei ore. Un invio fallito si riprova al giro successivo.
-La lingua è quella del primo amministratore attivo che ne ha scelta una.
+Un avviso arriva entro cinque minuti, nella forma `CloudGround ERRORE su <sito>: <testo>`. Finché
+resta aperto e non lo archivi, [torna a intervalli](#reminders). Un invio fallito si riprova dopo
+cinque minuti. La lingua è quella del primo amministratore attivo che ne ha scelta una.
 
 L'URL deve essere `https` (un `http://` è rifiutato al salvataggio) e puntare a un indirizzo
 pubblico: al momento dell'invio il pannello rifiuta gli indirizzi locali e privati, e anche quelli di
@@ -134,6 +133,20 @@ canale fallisce, al giro dopo l'avviso riparte su tutti i canali: nessun canale 
 ripetizione sul canale che aveva funzionato.
 
 {/* TODO(verify): l'email di avviso ricevuta da un relay vero, il suo oggetto e il testo. */}
+
+## Ogni quanto torna un avviso {#reminders}
+
+Un avviso ancora aperto e non archiviato viene mandato di nuovo, su tutti i canali:
+
+- **ogni sei ore**, per tutti i tipi tranne **Vulnerabilità**;
+- **una volta a settimana**, per gli avvisi di **Vulnerabilità**. *Da v1.3.1*; prima tornavano anche
+  questi ogni sei ore.
+
+I promemoria delle vulnerabilità di più siti partono insieme. Prima di mandarli il pannello ricontrolla
+i siti: se hai già aggiornato il plugin, anche da WordPress, l'avviso si chiude e il promemoria non
+parte. Se compare una vulnerabilità nuova, l'avviso arriva subito, senza aspettare la settimana. Con il
+[controllo delle vulnerabilità](/docs/access/wordpress-vulnerabilities#turn-it-off) spento non arrivano
+promemoria.
 
 ## Prossimo passo {#next}
 

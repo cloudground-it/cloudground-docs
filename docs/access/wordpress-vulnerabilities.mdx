@@ -5,7 +5,7 @@ type: how-to
 prerequisites:
   - Un sito WordPress o WooCommerce attivo
   - Un account amministratore oppure operatore assegnato al sito (sola lettura per guardare)
-version: v0.3.0
+version: v1.3.1
 last_verified: unverified
 sidebar_position: 6.7
 ---
@@ -35,6 +35,13 @@ Un sito con vulnerabilità apre un avviso di tipo **Vulnerabilità**, che arriva
 ogni altro avviso (vedi [avvisi e notifiche](/docs/server/alerts-and-notifications)). È un **errore**
 se una è di gravità alta o critica, altrimenti un'**attenzione**. Quando compare una vulnerabilità
 nuova l'avviso ricompare, anche se lo avevi archiviato.
+
+*Da v1.3.1* l'avviso ti arriva quando la vulnerabilità viene trovata, poi
+[una volta a settimana](/docs/server/alerts-and-notifications#reminders) finché resta. Per chiuderlo,
+aggiorna il componente:
+
+- **dal pannello**: il sito viene ricontrollato appena l'aggiornamento finisce;
+- **da WordPress**: l'avviso si chiude al controllo del giorno dopo, o subito se premi **Controlla ora**.
 
 ## Spegni il controllo {#turn-it-off}
 
